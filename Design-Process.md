@@ -71,8 +71,19 @@ curl 127.0.0.1:3000/status
 
 {"error":"To many request ! Please wait 48 sec"}
 ```
+## Step 3. Store Format
 
-## Step 3. Redis 選擇與計數處理
+> Redis
+
+```
+Hash : api:ips:{ip}
+
+Field :
+count<Number> : 此 ip 的計數。
+reset_time<Timestamp> : 此次計數的重置時間(ms)
+```
+
+## 設計重點
 
 ### Redis VS MySQL
 

@@ -83,9 +83,9 @@ count<Number> : 此 ip 的計數。
 reset_time<Timestamp> : 此次計數的重置時間(ms)
 ```
 
-## 設計重點
+## 設計重點與問題
 
-### Redis VS MySQL
+### Redis VS MySQL 問題
 
 要完成這個需求，我們一定會需要一個地方來儲放某個 IP 的請求次數。傳統上有兩個方案 : 
 

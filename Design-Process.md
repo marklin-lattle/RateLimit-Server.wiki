@@ -71,7 +71,7 @@ curl 127.0.0.1:3000/status
 
 {"error":"To many request ! Please wait 48 sec"}
 ```
-## Step 3. Store Format
+## Step 3. Stored Format
 
 > Redis
 

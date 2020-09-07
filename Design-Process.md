@@ -96,7 +96,7 @@ curl 127.0.0.1:3000/status
 
 > 所以最後就決定使用 Redis 來處理
 
-### Redis 的 Key 類型選擇
+### Redis 的 Key 類型選擇問題
 
 在思考時，有三種選擇可選如下 : 
 
@@ -108,5 +108,42 @@ curl 127.0.0.1:3000/status
 
 > 一個 IP 一個 Hash，欄位為計數與時間
 
+首先『 多個 IP 一個 Hash 』的方案有以下幾個問題 : 
+
+* 沒辦法使用設置 exipre 自動清除資料，有可能會導致有很多的髒資料。
+* 擴展會有問題，假設我們有多台 redis，但是這個很大的 hash key 還是只會在某一台 redis 中。
+
+所以接下來的選擇為一個 IP 儲一個 String 或 Hash。
+
+而這裡選擇『 Hash 』的理由在於，節省一次的 Json parse，如果使用 String 則在儲入與取出時，都會進行一次的 Json encode 與 Json decode。
+
+### Redis 的 Race Condition 與 Atomic 問題
+
+最開始的時後，原是想說只使用 Hash 的 HINCRBY 與 Expire 來解決計數的問題。流程如下 : 
+
+1. 直接使用 Hash 的 HINCRBY 將此 ip 的計數加一，此操作會回傳計數。
+2. 如果次數為 1，則設置 Expire 60 秒。
+3. 接下來在根據計數是否大於限制，來決定是否回應錯誤。
+
+首先 1 與 2 操作中間如果被插入一個大量操作，那就代表最壞有可能過了 N 秒，這個 Key 的 Hash 到期時間都還沒被設置。
+
+而這裡我們沒辦法使用 redis transaction，因為我們只有在次數 1 時才能設置。所以這裡的解法為 : 
+
+> 使用 Lua 腳本。
+
+但這裡事實上還有個問題，我們這裡是使用 Expire 來代表 60 秒後會重置，而這裡的問題就在於 :
+
+> 如果設置 Expire 時失敗了，那怎麼辦呢 ?
+
+所以這裡我們的保險機制就是，多加一個 reset_time 欄位，也就是說重置變成以下兩種情況 : 
+
+* 空的 key ( Redis 使用 Expire 過 60 秒 自動清除情況 )
+* current time 大於 reset_time ( Redis Expire 失敗的情況 )
+
+所以最後結果變成 : 
+
+1. 將 Hash 取出，如果為空或是已經超過 reset_time，則新增 hash key 計數為 1 的資料 (Lua)
+2. 如果小於限制，則加 1，而大於則給它一個大於 max 的數字，這樣外面可以直接判斷。(Lur)
+3. 最後判斷如果大於限制，則回傳 Error，反之則回傳還有幾次。 
 
 ## Step 4. 後續擴展問題

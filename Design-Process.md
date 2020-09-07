@@ -76,7 +76,7 @@ curl 127.0.0.1:3000/status
 > Redis
 
 ```
-Hash : api:ips:{ip}
+Hash : api:ips:{ip} ( Expire 60 sec )
 
 Field :
 count<Number> : 此 ip 的計數。

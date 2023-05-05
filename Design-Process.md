@@ -164,3 +164,8 @@ reset_time<Timestamp> : 此次計數的重置時間(ms)
 1. 將 Hash 取出，如果為空或是已經超過 reset_time，則新增 hash key 計數為 1 的資料 (Lua)
 2. 如果小於限制，則加 1，而大於則給它一個大於 max 的數字，這樣外面可以直接判斷。(Lua)
 3. 最後判斷如果大於限制，則回傳 Error，反之則回傳還有幾次。 
+
+
+# Reference
+
+https://medium.com/geekculture/system-design-design-a-rate-limiter-81d200c9d392
